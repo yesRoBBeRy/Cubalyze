@@ -1,6 +1,7 @@
 from pathlib import Path
 from datetime import datetime
 import sys
+import json
 
 def get_newest():
 
@@ -28,17 +29,47 @@ def get_newest():
     newest = max(valid_files)
     return newest
 
-def json_loader():
-    pass
+def json_loader(file_path):
+    with open(file_path, "r", encoding="utf-8") as f:
+        try:
+            data = json.load(f)
+        except json.JSONDecodeError :
+            raise json.JSONDecodeError
+
+        properties = data.get("properties")
+        #Gets specific properties of each
+        session_data = properties.get("sessionData")
+
+        #String value to dictionnary
+        session_data_dict = json.loads(session_data)
+
+        return (data, session_data_dict)
+        
+
 
 if __name__ == "__main__":
+
     newest = ""
     try:
         newest = get_newest()
     except FileNotFoundError as exc:
         print("Exception :", exc)
         sys.exit(1)
-    print(newest)
+
+    a, b = json_loader(newest[1])
+
+    for key, value in a.items():
+        if not key.startswith("session"):
+            continue
+
+        key = key.removeprefix("session")
+
+        ID = key
+        curr = b.get(key)
+        name = curr.get("name")
+        solve_c = curr.get("stat")[0]
+
+        print(f"ID : {ID}, Name : {name}, Solve count : {solve_c}")
 
 
 
