@@ -1,0 +1,9 @@
+# Personal csTimer backup and generated charts
+data/cstimer.txt
+outputs/
+
+# Python environments and cache
+.venv/
+__pycache__/
+*.pyc
+.DS_Storea
