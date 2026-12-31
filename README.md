@@ -26,7 +26,8 @@ cubalyze/
 ├── outputs/            # Generated solves.csv and future exports (gitignored)
 ├── src/
 │   ├── parser.py       # Finds newest backup, parses JSON, exports solves.csv
-│   └── metrics.py      # Per-session rolling averages and sitting clustering
+│   ├── metrics.py      # Per-session rolling averages and sitting clustering
+│   └── gui.py          # Interactive user interface (work in progress)
 ├── .gitignore
 ├── requirements.txt
 └── README.md
