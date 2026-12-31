@@ -44,9 +44,9 @@ def json_loader(file_path):
 
         return (data, session_data_dict)
 
-def export_to_csv(raw_data, session_data):
+def export_to_csv(raw_data, session_data, filename):
 
-    output_path = p / "outputs" / "solves.csv"
+    output_path = p / "outputs" / filename
 
     #Verifies the outputs folder exists, else creates one
     output_path.parent.mkdir(parents=True, exist_ok=True)
@@ -66,7 +66,6 @@ def export_to_csv(raw_data, session_data):
             session_id = key.removeprefix("session")
 
             session_name = session_data.get(session_id, {}).get("name", "Unknown")
-            print(session_data.get(session_id, {}))
 
             for i, solve in enumerate(raw_data.get(key, {})):
                 #Gets solve info
@@ -77,10 +76,10 @@ def export_to_csv(raw_data, session_data):
                 eff_ms = raw_ms
 
                 #Set eff_s according to the penalty given
-                if penalty_code == -1:
+                if penalty_code == "-1" or penalty_code == -1:
                     is_dnf = True
-                    eff_ms == None
-                elif penalty_code == 2000:
+                    eff_ms = None
+                elif penalty_code == "2000" or penalty_code == 2000:
                     eff_ms += 2000
 
                 scramble = solve[1]
@@ -106,12 +105,7 @@ def export_to_csv(raw_data, session_data):
                                 "comment" : comment,
                                 "timestamp_iso" : timestamp})
 
-
-
-
-
 if __name__ == "__main__":
-
     newest = ""
     try:
         newest = get_newest()
@@ -121,20 +115,7 @@ if __name__ == "__main__":
 
     raw_data, session_data = json_loader(newest[1])
 
-    for key, value in raw_data.items():
-        if not key.startswith("session"):
-            continue
-
-        key = key.removeprefix("session")
-
-        ID = key
-        curr = session_data.get(key)
-        name = curr.get("name")
-        solve_c = curr.get("stat")[0]
-
-        print(f"ID : {ID}, Name : {name}, Solve count : {solve_c}")
-
-    export_to_csv(raw_data, session_data)    
+    export_to_csv(raw_data, session_data, "solves.csv")    
 
 
 
