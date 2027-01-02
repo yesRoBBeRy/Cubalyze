@@ -38,14 +38,62 @@ class MainWindow(QMainWindow):
         self.vbox_glob = QVBoxLayout(self.central_widget)
 
         self.top_bar = QHBoxLayout()
-        self.label = QLabel("Sessions :")
+        self.label = QLabel("Session :")
         self.session_combo = QComboBox()
         self.top_bar.addWidget(self.label)
         self.top_bar.addWidget(self.session_combo)
 
         self.vbox_glob.addLayout(self.top_bar)
-        
 
+        for _, row in self.session_df.iterrows():
+            self.session_combo.addItem(str(row["session_name"]), row["session_id"])
+
+        #Dictionnary containing the key and its corresponding labels
+        self.stats_labels = [
+            ("solve_count", QLabel("Solves")),
+            ("dnf_count", QLabel("DNFs")),
+            ("sitting_count" , QLabel("Sittings")),
+            ("best_single" , QLabel("Best Single")),
+            ("best_ao5" , QLabel("Best ao5")),
+            ("best_ao12" , QLabel("Best ao12")),
+            ("best_ao100" , QLabel("Best ao100")),
+            ("median" , QLabel("Median")),
+            ("iqr" , QLabel("IQR"))
+        ]
+
+        self.stats_grid = QGridLayout()
+
+        self.values = {}
+
+        #Initial populating of the grid
+        for col, (key, title) in enumerate(self.stats_labels):
+            title_q = QLabel(title)
+            value = QLabel("-")
+            self.stats_grid.addWidget(title, 0, col)
+            self.stats_grid.addWidget(value, 1, col)
+            self.values[key] = value
+            
+
+        self.vbox_glob.addLayout(self.stats_grid)
+
+
+        self.session_combo.currentIndexChanged.connect(self.update_session)
+
+    def update_session(self):
+        times = {"best_single", "best_ao5", "best_ao12", "best_ao100", "median", "iqr"}
+
+
+
+        session_id = self.session_combo.currentData()
+        session_row = self.session_df.iloc[session_id]
+
+        for key, value in self.values.items():
+            curr = session_row.get(key)
+            if key in times:
+                curr = format_time(curr)
+            value.setText(str(curr))
+            self.values[key] = value
+            
 
 def format_time(ms: float) -> str:
     if pd.isna(ms) : return "-"
