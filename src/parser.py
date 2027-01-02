@@ -1,10 +1,8 @@
-from pathlib import Path
-from datetime import datetime, timezone
-import sys, json, csv
 
-#Set path to cubalyze folder
-p = Path(__file__).resolve()
-p = p.parent.parent
+from datetime import datetime, timezone
+import sys, json, csv, utils
+
+
 
 class Parser():
     def __init__(self):
@@ -20,7 +18,7 @@ class Parser():
         export_to_csv(raw_data, session_data, "solves.csv")
 
 def get_newest():
-    data_dir = p / "data"
+    data_dir = utils.get_path() / "data"
     #Creation of a list containing a timestamp and its corresponding file
     valid_files = []
     for path in list(data_dir.glob("cstimer_*.txt")):
@@ -41,8 +39,8 @@ def get_newest():
     newest = max(valid_files)
     return newest
 
-def json_loader(file_path):
-    with open(file_path, "r", encoding="utf-8") as f:
+def json_loader(file_name):
+    with open(file_name, "r", encoding="utf-8") as f:
         try:
             data = json.load(f)
         except json.JSONDecodeError :
@@ -59,7 +57,7 @@ def json_loader(file_path):
 
 def export_to_csv(raw_data, session_data, filename):
 
-    output_path = p / "outputs" / filename
+    output_path = utils.get_path() / "outputs" / filename
 
     #Verifies the outputs folder exists, else creates one
     output_path.parent.mkdir(parents=True, exist_ok=True)

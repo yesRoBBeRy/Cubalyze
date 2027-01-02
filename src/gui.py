@@ -1,6 +1,7 @@
 import sys
 import pandas as pd
 from parser import Parser
+from metrics import Metrics
 
 from PySide6.QtWidgets import (
     QApplication,
@@ -14,12 +15,19 @@ from PySide6.QtWidgets import (
 )
 
 class MainWindow(QMainWindow):
-    def __init__(self, solves_df, session_df, sitting_df):
+    def __init__(self):
         super().__init__()
 
-        self.solves_df = solves_df
-        self.session_df = session_df
-        self.sitting_df = sitting_df
+        Parser()
+        metrics = Metrics()
+
+        self.solves_df = metrics.df
+        self.session_df = metrics.session_df
+        self.sitting_df = metrics.sitting_df
+
+        print(self.solves_df.shape)
+        print(self.session_df.shape)
+        print(self.sitting_df.shape)
 
 
         self.setWindowTitle("Cubalyze")
@@ -37,24 +45,23 @@ class MainWindow(QMainWindow):
 
         self.vbox_glob.addLayout(self.top_bar)
         
-        pass
 
 
 def format_time(ms: float) -> str:
+    if pd.isna(ms) : return "-"
+
     seconds = ms / 1000
+
     if seconds >= 60:
         mins = int(seconds // 60)
         seconds = seconds - mins * 60
-        return f"{mins}:{seconds:.2f}"
+        return f"{mins}:{seconds:05.2f}"
     else:
         return f"{seconds:.2f}"
 
 if __name__ == "__main__":
     app = QApplication(sys.argv)
-
-    Parser()
-
-    window = MainWindow(1,2,3)
+    window = MainWindow()
     window.show()
     sys.exit(app.exec())
 

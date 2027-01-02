@@ -2,13 +2,10 @@ import pandas as pd
 from pathlib import Path
 import math
 import numpy as np
-
-#Set path to cubalyze folder
-p = Path(__file__).resolve()
-p = p.parent.parent
+import utils
 
 def parse_csv_solves(filename):
-    output_path = p / "outputs" / filename
+    output_path = utils.get_path() / "outputs" / filename
 
     dt = pd.read_csv(output_path, parse_dates=["timestamp_iso"])
 
@@ -116,11 +113,12 @@ def summarize_sitting(df):
 
     
 
-if __name__ == "__main__":
-    groups = parse_csv_solves("solves.csv")
-    df = add_metrics(groups, [5, 12, 100])
+class Metrics():
+    def __init__(self):
+        groups = parse_csv_solves("solves.csv")
+        self.df = add_metrics(groups, [5, 12, 100])
 
-    session_df = summarize_session(df)
-    sitting_df = summarize_sitting(df)
+        self.session_df = summarize_session(self.df)
+        self.sitting_df = summarize_sitting(self.df)
 
     
