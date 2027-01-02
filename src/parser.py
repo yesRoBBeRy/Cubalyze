@@ -6,6 +6,19 @@ import sys, json, csv
 p = Path(__file__).resolve()
 p = p.parent.parent
 
+class Parser():
+    def __init__(self):
+        newest = ""
+        try:
+            newest = get_newest()
+        except FileNotFoundError as exc:
+            print("Exception :", exc)
+            sys.exit(1)
+
+        raw_data, session_data = json_loader(newest[1])
+
+        export_to_csv(raw_data, session_data, "solves.csv")
+
 def get_newest():
     data_dir = p / "data"
     #Creation of a list containing a timestamp and its corresponding file
@@ -104,18 +117,3 @@ def export_to_csv(raw_data, session_data, filename):
                                 "scramble" : scramble,
                                 "comment" : comment,
                                 "timestamp_iso" : timestamp})
-
-if __name__ == "__main__":
-    newest = ""
-    try:
-        newest = get_newest()
-    except FileNotFoundError as exc:
-        print("Exception :", exc)
-        sys.exit(1)
-
-    raw_data, session_data = json_loader(newest[1])
-
-    export_to_csv(raw_data, session_data, "solves.csv")    
-
-
-

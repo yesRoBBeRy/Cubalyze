@@ -123,12 +123,4 @@ if __name__ == "__main__":
     session_df = summarize_session(df)
     sitting_df = summarize_sitting(df)
 
-    print(session_df.shape)
-    print(sitting_df.shape)
-    print(session_df.info())
-    print(sitting_df.info())
-    print(session_df["solve_count"].sum() == len(df) == sitting_df["solve_count"].sum())
-    print(session_df["sitting_count"].sum() == len(sitting_df))
-    print(session_df["dnf_count"].sum())
-    print(df.loc[df["is_dnf"], ["session_id", "penalty_code", "eff_ms", "is_dnf"]])
     
